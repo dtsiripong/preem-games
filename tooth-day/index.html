@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eeF9f5">
+<title>บ้านฟันใส · ภารกิจพิทักษ์ฟัน</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23138a7a'/%3E%3Cpath d='M16 8C9 4 5 9 8 17c2 10 4 11 6 5 2-5 3-5 5 0 2 6 4 4 6-6 2-7-2-12-9-8' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="game.css?v=audio1">
+<script defer src="art.js?v=audio1"></script><script defer src="game-audio.js?v=2"></script><script defer src="game.js?v=strokes1"></script>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="../menu.css">
+</head>
+<body>
+<header><div class="top">
+  <div class="game-menu"><a href="../" class="back-home" aria-label="กลับไปเลือกเกม"><svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="#346452" stroke-width="1.8" stroke-linejoin="round"><path fill="#ffedbc" d="M4 12v12h20V12L14 4Z"/><path fill="#f38c69" d="M1 12 14 1l13 11-2 3-11-9-11 9Z"/><path fill="#83cbb8" d="M11 24v-6a3 3 0 0 1 6 0v6Z"/></svg>เลือกเกม</a><div class="brand"><span class="brand-icon" data-icon="logo"></span><span>บ้านฟันใส</span></div></div>
+  <div class="status"><span class="score" aria-live="polite"><i data-icon="star"></i><b id="score">0</b><span>ดาว</span></span>
+  <button type="button" id="music" class="round" aria-label="เพลงคลอ"></button><button type="button" id="sound" class="round" aria-label="ปิดเสียง"></button><button type="button" class="round" id="help" aria-label="วิธีเล่น"><i data-icon="help"></i></button></div>
+</div></header>
+<main>
+  <div class="heading"><div><h1>ภารกิจพิทักษ์ฟัน <i data-icon="twinkle"></i></h1><p>ช่วยน้องพรีมดูแลฟันให้สะอาด ตั้งแต่มื้อเช้าจนถึงก่อนนอน</p></div><button class="skip-night" type="button" id="skip-night" hidden><i data-icon="moon"></i>ข้ามไปตอนค่ำ</button></div>
+  <section id="stage" class="stage" aria-label="ภารกิจปัจจุบัน">
+    <div id="scene" class="scene"></div>
+    <div class="panel" id="panel"></div>
+  </section>
+  <section class="journey" aria-labelledby="road-title">
+    <div class="journey-head"><span class="journey-title"><i data-icon="flag"></i><h2 id="road-title">เส้นทางวันนี้</h2></span><span id="road-progress"></span></div>
+    <ol id="road"></ol>
+  </section>
+</main>
+<div id="shade" class="shade" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><button class="round close" aria-label="ปิดวิธีเล่น" id="close"><i data-icon="close"></i></button><div class="help-logo" data-icon="logo"></div><h2 id="dialog-title">วิธีเล่น</h2><ol class="help-steps"><li>พอน้องพรีมกินเสร็จ แตะกระดิ่งเรียกน้องมาแปรงฟัน</li><li>เลือกแปรง แล้วถูวนเบา ๆ บนเศษอาหารสีเหลืองที่ติดบนฟัน</li><li>เลือกไหมขัดฟัน แล้วลากขึ้นลงที่เศษอาหารสีเขียวในซอกฟัน</li></ol><p>ถ้าลากยาก แตะซ้ำตรงเศษอาหารก็ได้ เก็บให้ครบทุกมื้อเพื่อรับดาว 4 ดวง! หรือแตะ “ข้ามไปตอนค่ำ” เพื่อเลือกว่าจะทำอะไรก่อนนอน</p><p>แตะรูปโน้ตเพื่อเปิดหรือปิดเพลงคลอ ส่วนรูปลำโพงใช้เปิดหรือปิดเสียงพูดและเอฟเฟกต์</p><details><summary>สำหรับผู้ปกครอง</summary><p>เกมย่นเวลาให้เห็นผลของการทิ้งคราบสะสม ฟันผุจริงเกิดขึ้นเมื่อฟันสัมผัสกรดซ้ำ ๆ เป็นเวลานาน ในชีวิตประจำวัน ชวนลูกแปรงด้วยยาสีฟันผสมฟลูออไรด์วันละสองครั้ง และช่วยทำความสะอาดซอกฟันทุกวัน <a href="https://www.nidcr.nih.gov/health-info/tooth-decay/more-info/tooth-decay-process" target="_blank" rel="noopener noreferrer">อ่านเพิ่มเติมจาก NIDCR</a></p><p>ฉากเช้าวันถัดมาเป็นนิทานย่นเวลาของฟันที่ผุอยู่ก่อนแล้ว หากเด็กปวดฟันร่วมกับแก้มบวม ควรติดต่อทันตแพทย์โดยเร็ว <a href="https://www.nhs.uk/conditions/dental-abscess/" target="_blank" rel="noopener noreferrer">ข้อมูลจาก NHS</a></p></details><button class="primary" id="resume">กลับไปเล่น</button></section></div>
+<div class="sr" role="status" aria-live="polite" id="announce"></div>
+</body></html>

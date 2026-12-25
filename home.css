@@ -1,0 +1,54 @@
+* { box-sizing:border-box }
+:root { color-scheme:light; font-family: "Thonburi","Leelawadee UI","Noto Sans Thai",Tahoma,system-ui,sans-serif; color:#244660 }
+body { margin:0; min-height:100vh; min-height:100svh; position:relative; display:grid; place-items:center; isolation:isolate; background:linear-gradient(#bde7fb 0%,#e3f6fc 56%,#fff9db 90%) }
+.sky { position:absolute; inset:0; overflow:hidden; z-index:-1; pointer-events:none }
+.sky svg { position:absolute; width:100%; left:0; display:block }
+.clouds { top:0; opacity:.85 }
+.meadow { bottom:0; height:clamp(155px,26vh,320px) }
+.flowers { bottom:0; height:clamp(125px,19vh,250px) }
+main { width:min(930px,91%); padding:clamp(28px,6vh,88px) 0 clamp(80px,14vh,172px); text-align:center }
+h1,h2,p { margin:0 }
+h1 { display:inline-block; position:relative; color:#245479; font-size:clamp(3rem,5.6vw,4.15rem); line-height:1.42; font-weight:900; letter-spacing:-.035em; paint-order:stroke fill; -webkit-text-stroke:9px #fffefa; filter:drop-shadow(0 4px 0 #91c7da); }
+h1 span { color:#df5848 }
+h1 img,h1 svg { position:absolute; width:1.12em; left:-1.32em; top:.03em; transform:rotate(-11deg); -webkit-text-stroke:0 }
+h1 svg { width:.8em; left:auto; right:-1.08em; top:.12em; transform:rotate(9deg) }
+header p { font-size:clamp(1.18rem,2vw,1.42rem); color:#375b72; font-weight:600; line-height:1.6; margin:.3em 0 clamp(20px,3.6vh,42px) }
+nav { display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,3vw,38px) }
+.game { --main:#d04d35; --base:#a93123; --label:#a63122; --accent:#ffa285; min-width:0; padding:9px; background:#fffefa; text-decoration:none; border-radius:34px; color:inherit; box-shadow:0 6px 0 #dbded2,0 11px 0 #437a821a,0 14px 24px #38707324; transition:transform .18s; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+.teeth { --main:#128473; --base:#086255; --label:#12685c; --accent:#88dfce }
+.cover { display:block; width:100%; height:auto; aspect-ratio:1.68; object-fit:cover; object-position:center 47%; border-radius:26px 26px 14px 14px }
+.info { padding:14px 3px 17px }
+h2 { font-size:clamp(1.55rem,3.1vw,2rem); line-height:1.45; font-weight:800; letter-spacing:-.035em; color:var(--label); display:flex; justify-content:center; align-items:center; gap:.22em }
+h2 img { width:1.45em; height:1.45em; transform:rotate(-6deg) }
+.info p { line-height:1.6; font-size:1.06rem; margin:2px 0 15px; color:#50606b }
+.play { display:inline-flex; gap:12px; min-height:51px; align-items:center; justify-content:center; padding:6px 32px; background:var(--main); border-radius:100px; color:white; font-size:1.25rem; font-weight:800; box-shadow:inset 0 2px 0 var(--accent),0 5px 0 var(--base); min-width:54% }
+.play::before { content:''; width:17px; height:20px; background:white; clip-path:polygon(0 0,100% 50%,0 100%); border-radius:3px }
+.game:focus-visible { outline:4px solid #245479; outline-offset:7px }
+@media(hover:hover) { .game:hover { transform:translateY(-5px) } }
+.game:active .play { transform:translateY(4px); box-shadow:inset 0 2px 0 var(--accent),0 1px 0 var(--base) }
+@media(min-width:701px) and (max-height:800px) {
+  main { width:min(845px,91%); padding:24px 0 62px }
+  h1 { font-size:3.25rem }
+  header p { margin:5px 0 20px }
+  .cover { aspect-ratio:1.82 }
+  .info { padding:10px 3px 14px }
+  .info p { margin:1px 0 10px }
+}
+@media(max-width:700px) {
+  main { width:min(91%,430px); padding:24px 0 68px }
+  .clouds { width:154% !important; left:-27% !important }
+  h1 { font-size:clamp(2rem,9.5vw,2.9rem); -webkit-text-stroke-width:6px }
+  header p { font-size:1.12rem; margin:5px 0 14px }
+  nav { grid-template-columns:1fr; gap:22px }
+  .game { padding:7px; border-radius:25px }
+  .cover { aspect-ratio:2.14; border-radius:19px 19px 11px 11px; object-position:50% 43% }
+  .info { text-align:left; display:grid; grid-template-columns:1fr auto; align-items:center; gap:3px 6px; padding:10px 6px 12px }
+  h2 { justify-content:start; font-size:clamp(1.15rem,5.3vw,1.45rem); white-space:nowrap }
+  .info p { margin:0; font-size:1rem; text-wrap:balance; line-height:1.4 }
+  .play { grid-area:1/2/3; padding:5px 15px; font-size:1.05rem; gap:7px; min-height:44px }
+  .play::before { width:12px; height:14px }
+  .meadow { height:130px }
+  .flowers { height:88px }
+}
+@media(max-width:360px) { .info { padding:8px 2px 10px } .play { padding:5px 10px } h2 { font-size:1.09rem } }
+@media(prefers-reduced-motion:reduce) { .game { transition:none } }

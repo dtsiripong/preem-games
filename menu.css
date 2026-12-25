@@ -1,0 +1,14 @@
+.game-menu, .back-home { display:flex; align-items:center }
+.game-menu { gap:16px }
+.back-home { min-height:44px; padding:5px 14px; gap:7px; color:#275c4a; font-size:1rem; font-weight:700; border:1.5px solid #c7dacc; background:#f6fbf2; border-radius:16px; text-decoration:none; white-space:nowrap; touch-action:manipulation }
+.back-home svg { width:25px; height:25px }
+.back-home:hover { background:#eaf5e3 }
+.back-home:focus-visible { outline:3px solid #bf7525; outline-offset:3px }
+@media(max-width:660px) {
+  .game-menu .brand { display:none }
+  .back-home { padding:5px 10px; gap:5px }
+}
+@media(max-width:360px) {
+  .back-home { padding:5px 7px; font-size:.9rem; gap:4px }
+  .back-home svg { width:20px; height:20px }
+}
