@@ -1,0 +1,57 @@
+/* Waterline at the origin, feet below it. A static dip also works with reduced motion. */
+.pond-tumble {transform:translateY(39px)}
+.pond-spray {transform:scale(.88,.66)}
+.pond-rings {opacity:.9}
+.pond-drop {transform:translate(calc(var(--dx) * .62),calc(var(--dy) * .68))}
+#jump[aria-disabled="true"] {cursor:default;opacity:.68;transform:none}
+
+@media (prefers-reduced-motion:no-preference) {
+  .pond-tumble,.pond-rings,.pond-drop,.pond-spray,.pond-foam {
+    animation-duration:var(--splash-time);
+    animation-fill-mode:both;
+    animation-timing-function:ease-in-out;
+    transform-origin:0 0;
+  }
+  .paused :is(.pond-tumble,.pond-rings,.pond-drop,.pond-spray,.pond-foam) {animation-play-state:paused}
+  .pond-tumble {animation-name:dip}
+  .pond-rings {animation-name:rings}
+  .pond-drop {animation-name:droplet}
+  .pond-spray {animation-name:spray}
+  .pond-foam {animation-name:foam}
+}
+@keyframes dip {
+  0%,100% {transform:translate(-50px,var(--home-y))}
+  4% {transform:translate(-50px,var(--home-y)) scale(1.06,.9);animation-timing-function:ease-out}
+  13% {transform:translate(-24px,-80px) rotate(7deg);animation-timing-function:ease-in}
+  23% {transform:translateY(1px) rotate(7deg);animation-timing-function:ease-out}
+  30% {transform:translateY(70px)}
+  41% {transform:translateY(35px) rotate(-4deg)}
+  52% {transform:translateY(43px) rotate(3deg)}
+  65% {transform:translateY(37px)}
+  70% {transform:translateY(48px);animation-timing-function:ease-out}
+  84% {transform:translate(-25px,-82px) rotate(-9deg);animation-timing-function:ease-in}
+  95% {transform:translate(-50px,var(--home-y)) scale(1.09,.88)}
+}
+@keyframes rings {
+  0%,22% {opacity:0;transform:scale(.2)}
+  34% {opacity:1;transform:scale(.78)}
+  68% {opacity:.72;transform:scale(1.04)}
+  94%,100% {opacity:0;transform:scale(1.25)}
+}
+@keyframes spray {
+  0%,22% {opacity:0;transform:scale(.1,0)}
+  31% {opacity:1;transform:scale(1,1.38)}
+  44% {opacity:1;transform:scale(1.05,.4)}
+  57%,100% {opacity:0;transform:scale(.85,0)}
+}
+@keyframes droplet {
+  0%,23% {opacity:0;transform:translate(0,0);animation-timing-function:ease-out}
+  27% {opacity:1}
+  37% {transform:translate(calc(var(--dx)*.76),var(--dy));animation-timing-function:ease-in}
+  50% {opacity:1}
+  54%,100% {opacity:0;transform:translate(var(--dx),4px)}
+}
+@keyframes foam {
+  0%,22%,80%,100% {opacity:0}
+  29%,74% {opacity:1}
+}

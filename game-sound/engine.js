@@ -211,6 +211,12 @@ const gameAudio = (() => {
         break;
       case 'ready':hit('plop',.44,0,1.27);key(2,.06,.52);break;
       case 'hop':hit('spring',.52,0,variety());hit('land',.65,.48,variety(),.16);break;
+      case 'splash':
+        hit('spring',.38,0,.83);
+        hit('land',.83,.40,.81);
+        hit('plop',.49,.62,.85,-.14);
+        hit('plop',.32,.82,1.16,.16);
+        break;
       case 'letter':hit('paper',.56,0,variety(),-.12);break;
       case 'switch':key(1.25,.06,.4,-.2);key(1.5,.21,.43,.2);break;
       case 'post':

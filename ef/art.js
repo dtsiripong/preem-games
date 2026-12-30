@@ -78,20 +78,39 @@ const scenes=(()=>{
   const ripple=[42,125,178,297,470,520,623,665].map((x,i)=>`<path d="M${x} ${174+i%3*39}q15-5 30 0" stroke="#cdf5ee" stroke-width="5"/>`).join('');
   const lily=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="7" rx="49" ry="18" fill="#36948c"/><ellipse rx="49" ry="18" fill="#98cf65" stroke="#528849" stroke-width="3"/><path d="M-35-4Q-13-13 10-11" stroke="#cee789" stroke-width="5"/><path d="M-6 3 16 21 33 15Z" fill="#50b8b7"/></g>`;
   const flower=`<g fill="#ffa5ac" stroke="#d76980" stroke-width="2"><path d="M0 0Q-24-11-23-25Q-3-25 0-12Q7-24 25-25Q22-6 0 0"/><path d="M0 0Q-17-18 0-38Q17-18 0 0Z" fill="#ffd6df"/></g>`;
-  function pond(round,midJump=false){
+  function pondSplash(x,y,bunny){
+    // The splash sits halfway between pads, just in front of both leaves.
+    const drops=[[-80,-53,6],[-51,-91,5],[-96,-18,4],[57,-78,6],[83,-39,5],[98,-15,3.6]]
+      .map(([dx,dy,r])=>`<g transform="translate(${Math.sign(dx)*29} 0)"><circle class="pond-drop" r="${r}" style="--dx:${dx}px;--dy:${dy}px" fill="#d7fcff" stroke="#258eac" stroke-width="2"/></g>`).join('');
+    return `<g transform="translate(${x+50} 270)" style="--home-y:${y-270}px">
+      <clipPath id="pond-waterline"><path d="M-160-280H160V0H40Q26-6 10 0T-20 0T-55 0H-160Z"/></clipPath>
+      <g class="pond-rings" stroke="#d6ffff" stroke-width="3.5">
+        <ellipse rx="86" ry="20"/><ellipse rx="60" ry="13" opacity=".75"/>
+      </g>
+      <g clip-path="url(#pond-waterline)"><g class="pond-tumble">${bunny}</g></g>
+      <g class="pond-spray">
+        <path d="M-56 3Q-58-8-75-21Q-58-26-42-10Q-50-24-42-34Q-35-16-15-6Q0 0 15-6Q36-16 43-34Q50-24 42-10Q59-26 75-21Q58-9 56 3Q0 21-56 3Z" fill="#8de4ef" stroke="#ecffff" stroke-width="4"/>
+        <path d="M-32 1Q0 13 32 1" stroke="#faffff" stroke-width="5"/>
+      </g>
+      ${drops}
+      <path class="pond-foam" d="M-44-1Q-32 5-20 0T5 0T30 0L43-2" stroke="#e9ffff" stroke-width="5"/>
+    </g>`;
+  }
+  function pond(round,motion=false){
     const point=i=>[60+i*100,245-(i%2)*25];
     const pads=Array.from({length:7},(_,i)=>lily(...point(i),.93)).join('');
     const [x,y]=point(round),[lx,ly]=point(Math.max(0,round-1));
+    const bunny=`<ellipse cx="-3" cy="-24" rx="27" ry="25" stroke="#69463d" stroke-width="3" fill="#fff8ea"/>
+      <ellipse cx="-21" cy="-8" rx="12" ry="9" fill="#ffede1" stroke="#69463d" stroke-width="3"/><ellipse cx="17" cy="-8" rx="12" ry="9" fill="#ffede1" stroke="#69463d" stroke-width="3"/>
+      <path d="M-20-41Q0-25 22-41M-16-39l-18 15" stroke="#e85944" stroke-width="10"/>
+      <g transform="translate(-49 -124) scale(.98)">${art.animal(2)}</g>`;
+    const rabbit=motion==='splash' ? pondSplash(x,y,bunny) :
+      `<g transform="translate(${x} ${y})"><g class="${motion?'leap':''}" style="--from-y:${ly-y}px;--from-x:${lx-x}px">${bunny}</g></g>`;
     return art.svg(`${sky}${trees}<path d="M0 142Q116 155 274 145T720 152V310H0Z" fill="#65cacc"/><path d="M0 204Q158 221 295 213T720 179V310H0Z" fill="#51b9bf"/>${ripple}${pads}
     ${lily(36,189,.68)}<g transform="translate(35 185) scale(.73)">${flower}</g>
     ${lily(569,285,.79)}<g transform="translate(569 282)">${flower}</g>
     <g transform="translate(666 168) rotate(16)"><path d="M-16-20Q0-37 16-20L0 21Z" fill="#ff9944" stroke="#af5d30" stroke-width="3"/><path d="m-3-24-10-14m13 14 3-21m0 21 13-14" stroke="#367f53" stroke-width="7"/></g>
-    <g transform="translate(${x} ${y})"><g class="${midJump?'leap':''}" style="--from-y:${ly-y}px;--from-x:${lx-x}px">
-      <ellipse cx="-3" cy="-24" rx="27" ry="25" stroke="#69463d" stroke-width="3" fill="#fff8ea"/>
-      <ellipse cx="-21" cy="-8" rx="12" ry="9" fill="#ffede1" stroke="#69463d" stroke-width="3"/><ellipse cx="17" cy="-8" rx="12" ry="9" fill="#ffede1" stroke="#69463d" stroke-width="3"/>
-      <path d="M-20-41Q0-25 22-41M-16-39l-18 15" stroke="#e85944" stroke-width="10"/>
-      <g transform="translate(-49 -124) scale(.98)">${art.animal(2)}</g>
-    </g></g>`,'0 0 720 300');
+    ${rabbit}`,'0 0 720 300');
   }
   return {train,pond};
 })();

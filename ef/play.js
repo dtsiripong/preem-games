@@ -14,7 +14,7 @@
     pond:{
       goal:'รอไฟเขียวแล้วพากระต่ายกระโดดไปหาแคร์รอต',
       skill:'ฝึกหยุดรอ',
-      steps:['เห็นไฟแดงรูปมือ ให้วางนิ้วรอก่อน','พอไฟเขียวรูปเครื่องหมายถูก แตะ “กระโดด” หนึ่งครั้ง','กระต่ายจะข้ามไปทีละใบบัว ถ้าแตะเร็วไป ให้ปล่อยมือแล้วรอไฟเขียวอีกครั้ง'],
+      steps:['เห็นไฟแดงรูปมือ ให้วางนิ้วรอก่อน','พอไฟเขียวรูปเครื่องหมายถูก แตะ “กระโดด” เพื่อข้ามไปทีละใบบัว','ถ้ากระโดดตอนไฟแดง กระต่ายจะตกน้ำแล้วกลับมาใบบัวเดิม ดาวยังอยู่ครบ รอไฟเขียวแล้วลองใหม่นะ'],
       parent:'ลองเล่นต่อกันนอกจอ ผลัดกันเป็นคนให้สัญญาณไฟแดงและไฟเขียว',
       levels:['ไฟเขียวรอจนกว่าจะแตะ','ไฟเขียวสั้นลง ต้องดูให้ทัน'],
       finish:'กระต่ายถึงแคร์รอตแล้ว!'
@@ -42,6 +42,7 @@
   function stopTimer(){if(task)clearTimeout(task.id);task=null}
   function runTimer(){
     if(!task||task.running||!active())return;
+    if(phase==='splash')$('scene').classList.remove('paused');
     task.running=true;
     task.started=performance.now();
     task.id=setTimeout(()=>{
@@ -55,6 +56,7 @@
     task={ms,fn,running:false};runTimer();
   }
   function pause(){
+    if(phase==='splash')$('scene').classList.add('paused');
     if(task?.running){
       clearTimeout(task.id);
       task.ms=Math.max(0,task.ms-(performance.now()-task.started));
@@ -241,11 +243,11 @@
       beganOnRed=phase==='wait';
     };
     jump.onclick=()=>{
-      if(phase!=='wait'&&phase!=='go')return;
+      if(!active()||(phase!=='wait'&&phase!=='go'))return;
       if(phase==='wait'||beganOnRed){
         beganOnRed=false;
         misses++;
-        play('try');wait('ยังเป็นไฟแดง วางนิ้วรอก่อน',Math.min(2250,state.deck[state.round]));
+        splash();
         return;
       }
       jump.disabled=true;
@@ -255,11 +257,32 @@
     };
     wait('ไฟแดง หยุดรอก่อน',state.deck[state.round]);
   }
-  function wait(label,ms){
-    phase='wait';
+  function showRed(){
     $('signal').classList.remove('go');
     $('signal').setAttribute('aria-label','ไฟแดง หยุดรอ');
     $('jump').classList.remove('ready');
+  }
+  function splash(){
+    const scene=$('scene'),jump=$('jump'),duration=1800;
+    phase='splash';
+    showRed();
+    // Keep keyboard focus, but ignore further taps until the rabbit is back.
+    jump.setAttribute('aria-disabled','true');
+    scene.style.setProperty('--splash-time',duration+'ms');
+    scene.innerHTML=scenes.pond(state.round,'splash');
+    silence();
+    play('splash');
+    note('จ๋อม! กระต่ายตกน้ำ');
+    // Replace the pending light change. The round and its saved stars stay put.
+    delay(duration,()=>{
+      scene.innerHTML=scenes.pond(state.round);
+      jump.removeAttribute('aria-disabled');
+      wait('รอไฟเขียวแล้วลองใหม่นะ',Math.min(2250,state.deck[state.round]));
+    });
+  }
+  function wait(label,ms){
+    phase='wait';
+    showRed();
     if(misses===0)play('tap');
     note(label,misses===0);
     delay(ms,()=>{
