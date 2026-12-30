@@ -2,8 +2,8 @@
 (() => {
   const songs = [
     { title:'ยิ้มขาวใสของโอโจ้', file:'brush.m4a', duration:118.883, id:'brush', lang:'th' },
-    { title:'เพลงโอโจ้หูพับ', file:'hoopub.m4a', duration:154.671, id:'ojo', lang:'th' },
-    { title:'เพลงโรงเรียน', file:'school.m4a', duration:160.235, id:'school', lang:'th' },
+    { title:'หูพับลงมา', file:'hoopub.m4a', duration:154.671, id:'ojo', lang:'th' },
+    { title:'โรงเรียนกระต่ายหลังคาสีส้ม', file:'school.m4a', duration:160.235, id:'school', lang:'th' },
     { title:'Morning Smiles with Ojo', file:'morning.m4a', duration:148.767, id:'morning', lang:'en' },
     { title:'Rabbit School and Ojo', file:'rabbit.m4a', duration:179.879, id:'rabbit', lang:'en' }
   ];
@@ -75,8 +75,13 @@
     activeCue=null;
     const data=typeof songLyrics==='undefined'?[]:songLyrics[song.id]||[];
     $('lyrics').hidden=!data.length;
-    cues=data.map(([at,text])=>{
+    cues=data.map(([at,text,section])=>{
       if(!text)return {at};
+      if(section){
+        const heading=document.createElement('h4');
+        heading.textContent=section;
+        lines.append(heading);
+      }
       const button=document.createElement('button');
       button.type='button';
       button.textContent=text;

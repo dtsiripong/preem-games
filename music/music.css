@@ -77,6 +77,11 @@ ol { padding:0; list-style:none; display:grid; gap:10px }
 #follow[aria-pressed=true] { color:#136d60 }
 #follow[aria-pressed=true]:before { background:currentColor; box-shadow:inset 0 0 0 3px var(--paper) }
 #lines { position:relative; height:190px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#ddafa5 #fff5e9; padding-inline:4px }
+#lines h4 { display:flex; align-items:center; gap:12px; color:var(--wine); font-size:.95rem; line-height:1.6; margin:10px 10px 3px }
+#lines h4:first-child { margin-top:0 }
+#lines h4::before,#lines h4::after { content:""; flex:1; height:1px; background:#f0d8cd }
+#lines button { white-space:pre-line }
+#title,.track b { text-wrap:balance }
 #lines button { width:100%; padding:7px 9px; border-radius:14px; line-height:1.5; font-size:1.15rem; font-weight:550; text-align:center; text-wrap:pretty; color:#476078 }
 #lines button:focus-visible { outline-offset:-3px }
 #lines button[aria-current=true] { color:#9b2842; background:#ffe4e4; font-weight:800 }

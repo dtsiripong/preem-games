@@ -12,9 +12,9 @@
 
 ## [ฟังเพลงกับพรีม](https://dtsiripong.github.io/preem-games/music/)
 
-เลือกฟัง [ยิ้มขาวใสของโอโจ้](https://dtsiripong.github.io/preem-games/music/?song=brush) · [เพลงโอโจ้หูพับ](https://dtsiripong.github.io/preem-games/music/?song=ojo) · [เพลงโรงเรียน](https://dtsiripong.github.io/preem-games/music/?song=school) · [Morning Smiles with Ojo](https://dtsiripong.github.io/preem-games/music/?song=morning) · [Rabbit School and Ojo](https://dtsiripong.github.io/preem-games/music/?song=rabbit)
+เลือกฟัง [ยิ้มขาวใสของโอโจ้](https://dtsiripong.github.io/preem-games/music/?song=brush) · [หูพับลงมา](https://dtsiripong.github.io/preem-games/music/?song=ojo) · [โรงเรียนกระต่ายหลังคาสีส้ม](https://dtsiripong.github.io/preem-games/music/?song=school) · [Morning Smiles with Ojo](https://dtsiripong.github.io/preem-games/music/?song=morning) · [Rabbit School and Ojo](https://dtsiripong.github.io/preem-games/music/?song=rabbit)
 
-เพลงยิ้มขาวใสของโอโจ้และเพลงอังกฤษทั้งสองมีเนื้อร้องใต้เครื่องเล่น แตะบรรทัดที่อยากฟังซ้ำ เลื่อนอ่านเองได้ แล้วแตะ “เลื่อนตามเพลง” เพื่อกลับไปยังท่อนที่กำลังเล่น กดปุ่มเล่นซ้ำหนึ่งครั้งเพื่อฟังเพลงเดิม สองครั้งเพื่อวนทั้งชุด และสามครั้งเพื่อปิดการเล่นซ้ำ
+ทั้ง 5 เพลงมีเนื้อร้องใต้เครื่องเล่น แตะบรรทัดที่อยากฟังซ้ำ เลื่อนอ่านเองได้ แล้วแตะ “เลื่อนตามเพลง” เพื่อกลับไปยังท่อนที่กำลังเล่น กดปุ่มเล่นซ้ำหนึ่งครั้งเพื่อฟังเพลงเดิม สองครั้งเพื่อวนทั้งชุด และสามครั้งเพื่อปิดการเล่นซ้ำ
 
 ## เล่นด้วยกัน
 
