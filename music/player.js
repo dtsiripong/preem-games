@@ -2,7 +2,7 @@
 (() => {
   const songs = [
     { title:'เพลงแปรงฟัน', file:'brush.m4a', duration:118.883 },
-    { title:'เพลงหูพับ', file:'hoopub.m4a', duration:154.671 },
+    { title:'เพลงโอโจ้หูพับ', file:'hoopub.m4a', duration:154.671, id:'ojo' },
     { title:'เพลงโรงเรียน', file:'school.m4a', duration:160.235 }
   ];
   const $ = id => document.getElementById(id);
@@ -164,5 +164,7 @@
       try { navigator.mediaSession.setActionHandler(action,fn) } catch {}
     }
   }
-  volume();modes();choose(current);
+  const selectedId=new URLSearchParams(location.search).get('song');
+  const linkedSong=songs.findIndex(song=>song.id===selectedId);
+  volume();modes();choose(linkedSong<0 ? current : linkedSong);
 })();

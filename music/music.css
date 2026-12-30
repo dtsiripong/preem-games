@@ -22,7 +22,7 @@ main { width:min(978px,94%); margin:clamp(28px,8svh,90px) auto 0; display:grid; 
 .art { position:relative; overflow:hidden; flex:none; isolation:isolate }
 .art:before { content:""; position:absolute; width:101%; aspect-ratio:1.5; top:50%; left:50%; transform:translate(-50%,-50%); background-image:url(covers.jpg); background-size:202% 202%; background-repeat:no-repeat; background-position:var(--x) var(--y) }
 .song-0 { --x:99.6%; --y:.4% }
-.song-1 { --x:.4%; --y:99.6% }
+.song-1:before { background:url(ojo.jpg) center/cover no-repeat }
 .song-2 { --x:99.6%; --y:99.6% }
 #picture { aspect-ratio:1.54; border-radius:24px 24px 16px 16px; background:#fbeedd }
 .console { padding:15px 19px 20px; text-align:center }
