@@ -1,9 +1,11 @@
 'use strict';
 (() => {
   const songs = [
-    { title:'เพลงแปรงฟัน', file:'brush.m4a', duration:118.883 },
-    { title:'เพลงโอโจ้หูพับ', file:'hoopub.m4a', duration:154.671, id:'ojo' },
-    { title:'เพลงโรงเรียน', file:'school.m4a', duration:160.235 }
+    { title:'ยิ้มขาวใสของโอโจ้', file:'brush.m4a', duration:118.883, id:'brush', lang:'th' },
+    { title:'เพลงโอโจ้หูพับ', file:'hoopub.m4a', duration:154.671, id:'ojo', lang:'th' },
+    { title:'เพลงโรงเรียน', file:'school.m4a', duration:160.235, id:'school', lang:'th' },
+    { title:'Morning Smiles with Ojo', file:'morning.m4a', duration:148.767, id:'morning', lang:'en' },
+    { title:'Rabbit School and Ojo', file:'rabbit.m4a', duration:179.879, id:'rabbit', lang:'en' }
   ];
   const $ = id => document.getElementById(id);
   const audio = $('audio'), seek = $('seek');
@@ -41,13 +43,69 @@
     if(typeof saved?.continuous==='boolean')continuous=saved.continuous;
     if([0,1,2].includes(saved?.repeat))repeat=saved.repeat;
   } catch {}
+  $('count').textContent=songs.length+' เพลง';
   $('list').innerHTML=songs.map((song,i)=>`<li>
     <button type="button" class="track" data-i="${i}">
       <span class="art song-${i}" aria-hidden="true"></span>
-      <span class="meta"><b>${song.title}</b><time>${fmt(song.duration)}</time></span>
+      <span class="meta"><b lang="${song.lang}">${song.title}</b><span class="details">${song.lang==='en'?'English':'ภาษาไทย'} · <time>${fmt(song.duration)}</time></span></span>
       <span class="mini" aria-hidden="true"></span>
     </button></li>`).join('');
   const rows=[...document.querySelectorAll('.track')];
+  const lines=$('lines'), follow=$('follow');
+  let cues=[], activeCue=null, following=true;
+  function centerCue(){
+    if(!activeCue)return;
+    const line=activeCue.button;
+    const top=line.offsetTop-(lines.clientHeight-line.offsetHeight)/2;
+    lines.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  function setFollow(value){
+    following=value;
+    follow.setAttribute('aria-pressed',String(value));
+    if(value)centerCue();
+  }
+  follow.onclick=()=>setFollow(!following);
+  for(const event of ['wheel','touchmove'])lines.addEventListener(event,()=>setFollow(false),{passive:true});
+  lines.addEventListener('keydown',event=>{
+    if(['ArrowUp','ArrowDown','PageDown','PageUp','Tab'].includes(event.key))setFollow(false);
+  });
+  function showLyrics(song){
+    lines.replaceChildren();
+    lines.lang=song.lang;
+    activeCue=null;
+    const data=typeof songLyrics==='undefined'?[]:songLyrics[song.id]||[];
+    $('lyrics').hidden=!data.length;
+    cues=data.map(([at,text])=>{
+      if(!text)return {at};
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=text;
+      button.onclick=()=>{
+        jump(at);
+        setFollow(true);
+        if(audio.paused)start();
+      };
+      lines.append(button);
+      return {at,button};
+    });
+    lines.scrollTop=0;
+  }
+  function syncLyrics(time){
+    if(!cues.length)return;
+    let next=null;
+    for(const cue of cues){
+      if(cue.at>time+0.12)break;
+      next=cue.button?cue:null;
+    }
+    if(next===activeCue)return;
+    activeCue?.button.removeAttribute('aria-current');
+    activeCue=next;
+    if(next)next.button.setAttribute('aria-current','true');
+    if(following){
+      if(time<cues[0].at)lines.scrollTop=0;
+      else centerCue();
+    }
+  }
   function notify(text=''){
     clearTimeout(busyTimer);
     $('notice').hidden=!text;
@@ -89,14 +147,17 @@
     seek.value=String(time);
     seek.style.setProperty('--filled',time/duration*100+'%');
     seek.setAttribute('aria-valuetext',fmt(time)+' จาก '+fmt(duration));
+    syncLyrics(time);
   }
   function choose(i,autoplay=false){
     ++request;
     audio.pause();
     current=(i+songs.length)%songs.length;
     const song=songs[current];
+    $('title').lang=song.lang;
     $('title').textContent=song.title;
     $('picture').className='art song-'+current;
+    showLyrics(song);
     audio.src=song.file;
     audio.load();notify();position(0);buttons();remember();
     if('mediaSession' in navigator && window.MediaMetadata){
@@ -128,7 +189,13 @@
     const at=Math.min(duration,Math.max(0,to));
     try{audio.currentTime=at;position(at)}catch{position()}
   }
-  rows.forEach((row,i)=>row.onclick=()=>i===current?toggle():choose(i,true));
+  rows.forEach((row,i)=>row.onclick=()=>{
+    if(i===current)toggle();
+    else choose(i,true);
+    if(matchMedia('(max-width:745px)').matches && !audio.paused){
+      document.querySelector('.player').scrollIntoView({block:'start'});
+    }
+  });
   setButton($('previous'),'previous','เพลงก่อนหน้า');
   setButton($('next'),'next','เพลงถัดไป');
   $('play').onclick=toggle;

@@ -16,17 +16,19 @@ h1,.brand { display:flex; align-items:center; gap:8px; white-space:nowrap }
 h1 { color:#98364b; letter-spacing:-.03em; font-size:clamp(1.45rem,3.2vw,2rem); line-height:1.4 }
 .note { width:1.1em; color:#d95567; transform:rotate(-8deg) }
 .brand { color:#245479; justify-self:end; font-size:1.15rem }
-main { width:min(978px,94%); margin:clamp(28px,8svh,90px) auto 0; display:grid; grid-template-columns:minmax(0,1.12fr) minmax(340px,1fr); gap:clamp(20px,3vw,34px); align-items:center }
+main { width:min(978px,94%); margin:clamp(16px,3svh,34px) auto 0; display:grid; grid-template-columns:minmax(0,1.12fr) minmax(340px,1fr); gap:clamp(20px,3vw,34px); align-items:start }
 .paper { background:var(--paper); border-radius:32px; box-shadow:0 5px 0 #e9cdbb,0 12px 32px #92634121 }
-.player { padding:9px }
+.player { padding:9px; min-width:0; scroll-margin-top:10px }
 .art { position:relative; overflow:hidden; flex:none; isolation:isolate }
 .art:before { content:""; position:absolute; width:101%; aspect-ratio:1.5; top:50%; left:50%; transform:translate(-50%,-50%); background-image:url(covers.jpg); background-size:202% 202%; background-repeat:no-repeat; background-position:var(--x) var(--y) }
 .song-0 { --x:99.6%; --y:.4% }
 .song-1:before { background:url(ojo.jpg) center/cover no-repeat }
 .song-2 { --x:99.6%; --y:99.6% }
+.song-3:before,.song-4:before { background-image:url(english.jpg); background-size:101% 202%; background-position:center .4% }
+.song-4:before { background-position:center 99.6% }
 #picture { aspect-ratio:1.54; border-radius:24px 24px 16px 16px; background:#fbeedd }
 .console { padding:15px 19px 20px; text-align:center }
-#title { font-size:clamp(1.58rem,3.1vw,2rem); font-weight:800; line-height:1.42; letter-spacing:-.025em }
+#title { font-size:clamp(1.44rem,2.5vw,1.8rem); font-weight:800; line-height:1.42; letter-spacing:-.025em }
 .timeline { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:4px 0 11px }
 time { font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif; font-size:.94rem; font-weight:600; color:#526473; font-variant-numeric:tabular-nums; white-space:nowrap }
 #seek { width:100%; flex:1; min-width:0; appearance:none; -webkit-appearance:none; height:38px; padding:0; margin:0; border:none; background:transparent; border-radius:999px; --track:linear-gradient(90deg,#cf4a5d var(--filled,0%),#eddfdb var(--filled,0%)) }
@@ -50,9 +52,11 @@ time { font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif; font-size:.94
 #count { font-size:1rem; font-weight:700; color:#795447 }
 ol { padding:0; list-style:none; display:grid; gap:10px }
 .track { width:100%; min-width:0; justify-content:flex-start; text-align:left; padding:8px 14px 8px 8px; gap:14px; border:2px solid #f1e4da; background:#fffaf3; border-radius:22px; line-height:1.4 }
-.track .art { width:77px; aspect-ratio:1; border-radius:15px }
+.track .art { width:67px; aspect-ratio:1; border-radius:15px }
 .track .art:before { width:152% }
-.track .meta { display:grid; gap:3px; flex:1 }
+.track .meta { display:grid; gap:3px; flex:1; min-width:0 }
+.details,.details time { font-size:.89rem; font-weight:500; color:#566977 }
+.track b[lang=en] { font-size:1.1rem; line-height:1.25 }
 .track b { font-size:clamp(1.1rem,2vw,1.3rem); font-weight:800 }
 .track .mini { width:34px; height:34px; background:#eee9e1; color:#566d7d; display:grid; place-items:center; border-radius:50%; flex:none }
 .mini svg { width:17px; height:17px }
@@ -65,7 +69,34 @@ ol { padding:0; list-style:none; display:grid; gap:10px }
 #continuous[aria-checked=true] .switch { background:#18816e }
 #continuous[aria-checked=true] .switch:after { transform:translateX(18px) }
 #mode { color:var(--wine); font-weight:700; font-size:.95rem }
+#lyrics { margin:0 10px 5px; border-top:1px dashed #e6cfc6 }
+.lyrics-head { display:flex; align-items:center; justify-content:space-between; padding:5px 3px 3px }
+.lyrics-head h3 { font-size:1.14rem; margin:0; color:var(--wine) }
+#follow { font-size:.92rem; gap:7px; color:#526473; border-radius:12px; padding:0 4px }
+#follow:before { content:""; width:14px; height:14px; border:2px solid currentColor; border-radius:50% }
+#follow[aria-pressed=true] { color:#136d60 }
+#follow[aria-pressed=true]:before { background:currentColor; box-shadow:inset 0 0 0 3px var(--paper) }
+#lines { position:relative; height:190px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#ddafa5 #fff5e9; padding-inline:4px }
+#lines button { width:100%; padding:7px 9px; border-radius:14px; line-height:1.5; font-size:1.15rem; font-weight:550; text-align:center; text-wrap:pretty; color:#476078 }
+#lines button:focus-visible { outline-offset:-3px }
+#lines button[aria-current=true] { color:#9b2842; background:#ffe4e4; font-weight:800 }
+.lyric-tip { padding:9px 0 4px; color:#775649; font-size:.86rem; text-align:center }
+@media(min-width:746px) {
+ .library { position:sticky; top:15px }
+ .player:has(#lyrics:not([hidden])) #picture { aspect-ratio:1.94 }
+ .player:has(#lyrics:not([hidden])) #picture:before { top:61% }
+ .console { padding:10px 15px 14px }
+ #play { width:66px; height:66px }
+ .timeline { margin:1px 0 5px }
+}
+@media(max-width:745px) {
+ #lyrics { margin:0 6px 3px }
+ #lines { height:154px }
+ #lines button { font-size:1.04rem; min-height:44px }
+ #title[lang=en] { font-size:clamp(1.08rem,5.1vw,1.42rem) }
+}
 @media(hover:hover) {
+ #lines button:not([aria-current]):hover { background:#fff1e0 }
  .track:hover { border-color:#e98784 }
  .controls button:hover { background:#ffe9e5 }
  #play:hover { filter:brightness(1.06) }
@@ -98,7 +129,9 @@ ol { padding:0; list-style:none; display:grid; gap:10px }
  .track { border-radius:17px; gap:11px; padding:4px 9px 4px 4px }
  .track .art { width:51px; border-radius:12px }
  .track b { font-size:1.08rem }
- .track .meta { display:flex; align-items:center; justify-content:space-between; gap:4px }
+ .track .meta { gap:1px }
+ .track b[lang=en] { font-size:1rem }
+ .details,.details time { font-size:.8rem }
  .track .mini { width:29px; height:29px }
  .modebar { padding-top:3px; margin:8px 1px 0 }
 }
