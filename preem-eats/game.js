@@ -54,7 +54,7 @@ function kitchen() {
   const menu=menus[game.day];
   const green=game.phase==='green' ? game.choice : menu.filter(n=>n<6);
   const pink=game.phase==='stamp' ? menu.filter(n=>n>=6) : game.phase==='pink' ? game.choice : [];
-  $('scene').innerHTML='<div class="kitchen"><img class="kitchen-art" src="twins-kitchen.jpg" alt="พรีมฝาแฝดผมสั้นนั่งรออาหารที่โต๊ะ คนซ้ายติดโบเขียว คนขวาติดโบชมพู">'+badge('sun','วันที่ '+dayNumber())+
+  $('scene').innerHTML='<div class="kitchen"><img class="kitchen-art" src="twins-kitchen.jpg?v=preem2" alt="พรีมฝาแฝดผมสั้นนั่งรออาหารที่โต๊ะ คนซ้ายติดโบเขียว คนขวาติดโบชมพู">'+badge('sun','วันที่ '+dayNumber())+
     '<div class="plate green-plate">'+green.map(foodImg).join('')+'</div><div class="plate pink-plate">'+pink.map(foodImg).join('')+'</div>'+
     '<div class="names">'+nameTag(0)+nameTag(1)+'</div></div>';
 }
@@ -121,7 +121,7 @@ function measurement() {
   const chartTicks=[0,20,40,60,80,100,120].map(n=>'<span class="tick" style="bottom:'+n*.6+'%">'+n+'</span>').join('');
   const children=heights.map((h,i)=>{
     const marked=i<game.measured;
-    return '<div class="child-measure m'+i+'" style="height:'+h*.6+'%"><img src="twin-'+i+'.png" alt="'+twins[i]+'ยืนวัดส่วนสูง">'+(marked?'<span class="height-label">'+h+' ซม.</span>':'')+'</div>';
+    return '<div class="child-measure m'+i+'" style="height:'+h*.6+'%"><img src="twin-'+i+'.png?v=preem2" alt="'+twins[i]+'ยืนวัดส่วนสูง">'+(marked?'<span class="height-label">'+h+' ซม.</span>':'')+'</div>';
   }).join('');
   $('scene').innerHTML='<div class="measure-wall">'+badge('ruler','หลายเดือนต่อมา')+'<div class="ruler-zone"><div class="ticks">'+chartTicks+'</div>'+children+'</div><div class="names">'+nameTag(0)+nameTag(1)+'</div></div>';
   const count=game.measured;
@@ -137,7 +137,7 @@ function measurement() {
 }
 function trackScene(finished=false) {
   $('scene').innerHTML='<div class="track">'+badge('flag','สนามวิ่งของฝาแฝด')+'<div class="finish-line"></div>'+
-    [0,1].map(i=>'<div class="lane lane-'+i+'"><div class="runner" id="runner-'+i+'" style="left:'+(finished?'100%':'0%')+'"><img src="twin-'+(i+2)+'.png" alt="'+twins[i]+'กำลังวิ่ง"></div></div>').join('')+
+    [0,1].map(i=>'<div class="lane lane-'+i+'"><div class="runner" id="runner-'+i+'" style="left:'+(finished?'100%':'0%')+'"><img src="twin-'+(i+2)+'.png?v=preem2" alt="'+twins[i]+'กำลังวิ่ง"></div></div>').join('')+
     '<div class="banner" id="race-banner" hidden></div></div>';
 }
 function track() {

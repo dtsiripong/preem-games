@@ -84,7 +84,7 @@ function clockLabel(){
 }
 function photo(speech){
   const image=['kitchen','lunch','snack','dinner'][state.meal];
-  $('scene').innerHTML='<img class="scene-photo" src="'+image+'.jpg?v=preem" alt="น้องพรีมหลังกิน'+meals[state.meal].food+'">'+clockLabel()+'<span class="speech">'+speech+'</span>';
+  $('scene').innerHTML='<img class="scene-photo" src="'+image+'.jpg?v=preem2" alt="น้องพรีมหลังกิน'+meals[state.meal].food+'">'+clockLabel()+'<span class="speech">'+speech+'</span>';
 }
 function panelTop(icon,text){return '<div class="panel-top"><span class="meal-token">'+art(icon)+'</span><span class="chip">'+text+'</span></div>';}
 function button(id,label,icon){return '<button class="primary" type="button" id="'+id+'">'+(icon?art(icon):'')+label+'</button>';}
@@ -125,7 +125,7 @@ function skipToEvening(){
   showPhase('evening');
 }
 function storyPicture(file,alt,icon,time,speech){
-  $('scene').innerHTML='<img class="scene-photo" src="'+file+'.jpg?v=preem" alt="'+alt+'"><span class="clock">'+art(icon)+time+'</span><span class="speech">'+speech+'</span>';
+  $('scene').innerHTML='<img class="scene-photo" src="'+file+'.jpg?v=preem2" alt="'+alt+'"><span class="clock">'+art(icon)+time+'</span><span class="speech">'+speech+'</span>';
 }
 function eveningScreen(){
   storyPicture('bedtime','น้องพรีมในชุดนอนบนเตียง','moon','20:00 น.','ง่วงแล้วค่ะ');
@@ -269,7 +269,7 @@ function bindMouth(){
 function rewardScreen(){
   const final=state.meal===3,ending=state.phase==='end';
   if(ending){
-    $('scene').innerHTML='<img class="scene-photo" src="bedtime.jpg?v=preem" alt="น้องพรีมยิ้มอยู่บนเตียงก่อนนอน"><span class="clock">'+art('moon')+'ก่อนนอน</span><div class="stars bedtime-stars">'+Array.from({length:4},()=>iconMark('star')).join('')+'</div>';
+    $('scene').innerHTML='<img class="scene-photo" src="bedtime.jpg?v=preem2" alt="น้องพรีมยิ้มอยู่บนเตียงก่อนนอน"><span class="clock">'+art('moon')+'ก่อนนอน</span><div class="stars bedtime-stars">'+Array.from({length:4},()=>iconMark('star')).join('')+'</div>';
   }else if(state.atBedtime){
     storyPicture('bedtime','น้องพรีมพร้อมนอนหลังแปรงฟัน','moon','ก่อนนอน','ฟันสะอาดแล้ว ฝันดีค่ะ!');
   }else photo(final?'พร้อมเข้านอนแล้วค่ะ!':'ฟันสะอาดแล้ว ขอบคุณค่ะ!');

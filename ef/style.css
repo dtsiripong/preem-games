@@ -30,7 +30,8 @@ h2 {font-size:clamp(1.32rem,3.3vw,1.79rem);line-height:1.45;font-weight:800;text
 #stars .earned {animation:pop .5s ease-out}
 #board {margin:16px auto 0;border:7px solid #fffefa;border-radius:30px;overflow:hidden;background:#fffefa;box-shadow:0 5px 0 #27495a22,0 14px 30px #455b7521}
 .poster {position:relative;aspect-ratio:2.2;max-height:clamp(224px,35vh,320px);border-radius:23px 23px 14px 14px;overflow:hidden}
-.poster::before {content:"";position:absolute;top:50%;left:0;transform:translateY(-50%);width:100%;aspect-ratio:2.03;background:url(stories.jpg) center var(--pos)/100% 300% no-repeat}
+.poster::before {content:"";position:absolute;top:50%;left:0;transform:translateY(-50%);width:100%;aspect-ratio:2.03;background:url(stories.jpg?v=preem2) center var(--pos)/100% 300% no-repeat}
+.pond .poster::before,.mail .poster::before {top:0;transform:none}
 .intro {padding:20px 14px 21px}
 .skill {display:inline-block;line-height:1.5;color:var(--ink);background:var(--bg);padding:4px 14px;border-radius:16px;font-size:1rem;font-weight:700;margin-bottom:8px}
 .levels {display:flex;max-width:340px;gap:6px;margin:17px auto 7px;padding:4px;background:#f4f2eb;border-radius:18px;border:1px solid #e3dfd4}
@@ -124,7 +125,8 @@ li::marker {font-weight:bold;color:var(--ink)}
   .scene,.poster,.post {border-radius:19px 19px 11px 11px}
   .poster {aspect-ratio:2.04}
   .panel {padding:16px 5px 18px}
-  .intro {padding:15px 9px 21px}
+  .pond .poster::before,.mail .poster::before {top:0;transform:none}
+.intro {padding:15px 9px 21px}
   .animals {gap:6px;margin:12px 0 0}
   .animals button {font-size:.96rem;border-radius:15px;padding:6px 0 8px}
   .animals button svg {width:90%}

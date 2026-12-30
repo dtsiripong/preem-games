@@ -17,6 +17,7 @@ nav { display:flex; flex-wrap:wrap; justify-content:center; gap:30px 22px }
 .game { --main:#d04d35; --base:#a93123; --label:#a63122; --accent:#ffa285; width:calc((100% - 44px) / 3); padding:7px; background:#fffefa; text-decoration:none; border-radius:34px; color:inherit; box-shadow:0 6px 0 #dbded2,0 11px 0 #437a821a,0 14px 24px #38707324; transition:transform .18s; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
 .teeth { --main:#128473; --base:#086255; --label:#12685c; --accent:#88dfce }
 .cover { display:block; width:100%; height:auto; aspect-ratio:2; object-fit:cover; object-position:center 47%; border-radius:26px 26px 14px 14px }
+.teeth .cover { object-position:center 29% }
 .info { padding:10px 1px 14px }
 h2 { font-size:clamp(1.38rem,2.3vw,1.75rem); line-height:1.45; font-weight:800; letter-spacing:-.035em; color:var(--label); display:flex; justify-content:center; align-items:center; gap:.22em }
 h2 img { width:1.3em; height:1.3em; transform:rotate(-6deg) }
@@ -30,7 +31,7 @@ h2 img { width:1.3em; height:1.3em; transform:rotate(-6deg) }
 .pond { --main:#427f46; --label:#30603b; --base:#286032; --accent:#98ce77; --pos:50% }
 .mail { --main:#80589f; --label:#644884; --base:#583979; --accent:#d3b0ef; --pos:100% }
 .story { position:relative; overflow:hidden }
-.story:before { content:""; position:absolute; inset:-1% 0; background:url(ef/stories.jpg) center var(--pos)/100% 300% no-repeat }
+.story:before { content:""; position:absolute; inset:-1% 0; background:url(ef/stories.jpg?v=preem2) center var(--pos)/100% 300% no-repeat }
 @media(min-width:851px) and (max-height:850px) {
   main { width:min(944px,94%); padding:14px 0 60px }
   h1 { font-size:3rem }
@@ -54,7 +55,7 @@ h2 img { width:1.3em; height:1.3em; transform:rotate(-6deg) }
   .cover { width:41%; height:auto; aspect-ratio:auto; flex:none; border-radius:17px; object-fit:cover; min-height:111px }
   img.cover { min-height:111px; align-self:center; aspect-ratio:1.28; height:auto; max-height:135px }
   .story:before { background-size:auto 300%; background-position:50% var(--pos) }
-  .pond .story:before { background-position:69% var(--pos) }
+  .pond .story:before { background-position:26% var(--pos) }
   .info { text-align:left; align-self:center; padding:4px 0 8px }
   h2 { justify-content:start; font-size:clamp(1.13rem,5.4vw,1.4rem); white-space:nowrap }
   h2 img { display:none }
@@ -66,3 +67,11 @@ h2 img { width:1.3em; height:1.3em; transform:rotate(-6deg) }
 }
 @media(max-width:360px) { .game {gap:8px} .cover {width:38%} .info p {font-size:.94rem} }
 @media(prefers-reduced-motion:reduce) { .game { transition:none } }
+
+.music { --main:#bf3f58; --label:#9f3548; --base:#8e2841; --accent:#f89eab }
+.music .cover { position:relative; overflow:hidden; background:#fff2d3 }
+.music .cover::before { content:""; position:absolute; width:100%; aspect-ratio:1.5; left:50%; top:64%; transform:translate(-50%,-50%); background:url(music/covers.jpg) .4% .4%/202% 202% no-repeat }
+@media(max-width:650px) {
+  .music { order:-1 }
+  .music .cover::before { width:126%; min-width:177px; top:50% }
+}
