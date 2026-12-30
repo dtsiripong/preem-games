@@ -74,20 +74,34 @@
     synth?.cancel();
   }
   function speak(text){
-    const voice=thaiVoice();
-    if(!sound||!voice||!active()||!text)return;
+    if(!sound||!active()||!text)return;
+    const jump=game==='pond'&&text==='Jump';
+    if(jump){
+      silence();
+      if(play('ready'))return;
+    }
+    // If the clip is still loading, ask the device to say just the English word.
+    const voice=jump?synth?.getVoices().find(v=>/^en(?:-|_|$)/i.test(v.lang)):thaiVoice();
+    if(!synth||(!jump&&!voice))return;
     const token=++speechToken;
-    synth.cancel();
+    if(!jump)synth.cancel();
     const line=new SpeechSynthesisUtterance(text);
-    line.voice=voice;line.lang='th-TH';line.rate=.92;line.volume=.9;
+    if(voice)line.voice=voice;
+    line.lang=jump?(voice?.lang||'en-US'):'th-TH';line.rate=.92;line.volume=.9;
     const done=()=>{if(token===speechToken)gameAudio.duck(false)};
     line.onend=line.onerror=done;
     gameAudio.duck(true);
     try{synth.speak(line)}catch{done()}
   }
+  function updateListen(){
+    if($('listen'))$('listen').hidden=!sound||(currentSpeech!=='Jump'&&!thaiVoice());
+  }
   function say(text,voice=false){
-    $('announce').textContent=text;currentSpeech=text;
-    if(voice)speak(text);
+    currentSpeech=typeof voice==='string'?voice:text;
+    $('announce').lang=currentSpeech==='Jump'?'en':'th';
+    $('announce').textContent=currentSpeech;
+    updateListen();
+    if(voice)speak(currentSpeech);
   }
   function updateSound(){
     $('sound').innerHTML=icon(sound?'voice':'quiet');
@@ -96,7 +110,7 @@
     $('sound').setAttribute('aria-label',$('sound').title);
     gameAudio.musicButton($('music'),music);
     gameAudio.configure(sound,music,false,guide.open);
-    if($('listen'))$('listen').hidden=!sound||!thaiVoice();
+    updateListen();
   }
   const btn=(id,title,cls='primary',symbol='')=>`<button type="button" id="${id}" class="${cls}">${symbol?icon(symbol):''}${title}</button>`;
   function progress(){
@@ -289,10 +303,10 @@
       phase='go';
       $('signal').classList.add('go');
       $('signal').setAttribute('aria-label','ไฟเขียว กระโดดได้');
-      $('jump').classList.add('ready');play('ready');
-      note('ไฟเขียว กระโดดเลย!',true);
+      $('jump').classList.add('ready');
+      note('ไฟเขียว กระโดดเลย','Jump');
       if(hard)delay(misses>=2?4200:2900,()=>{
-        misses++;wait('รอไฟเขียวรอบใหม่นะ',1700);
+        silence();misses++;wait('รอไฟเขียวรอบใหม่นะ',1700);
       });
     });
   }

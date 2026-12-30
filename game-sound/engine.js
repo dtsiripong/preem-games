@@ -5,7 +5,7 @@ const gameAudio = (() => {
   const script=document.currentScript, scene=script.dataset.scene;
   const root=new URL('.',script.src);
   const files={
-    bed:scene+'.flac', bank:'foley.wav',
+    bed:scene+'.flac', bank:'foley.wav', jump:'../bunny-hop/jump.wav',
     brush:'../tooth-day/audio/brush-stroke.wav',
     floss:'../tooth-day/audio/floss-pop.wav',
     call:'../tooth-day/audio/call.wav',
@@ -34,7 +34,7 @@ const gameAudio = (() => {
   const wantScore=()=>music&&!quiet&&allowed();
   // Start the first short cue download on the level screen. A gesture
   // still unlocks playback and only the current game loads a score.
-  let firstBank;
+  let firstBank, jumpReady=false;
   function readFile(name){
     return fetch(new URL(files[name],root)).then(res=>{
       if(!res.ok)throw Error('Audio '+res.status);
@@ -122,6 +122,10 @@ const gameAudio = (() => {
       }
       if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
       if(effects)asset('bank');
+      // Decode during the red light. A late download must never call "Jump" on red.
+      if(effects&&scene==='pond'&&!loading.has('jump')){
+        asset('jump').then(buffer=>{jumpReady=!!buffer});
+      }
       sync();
     }catch{}
   }
@@ -209,7 +213,10 @@ const gameAudio = (() => {
         if(arg)hit('whistle',.24,.02,1.08,.14);
         else key(2,.17,.45);
         break;
-      case 'ready':hit('plop',.44,0,1.27);key(2,.06,.52);break;
+      case 'ready':
+        if(!jumpReady)return false;
+        voiceId++;fade(voiceNode);hit('jump',.77,0,1,0,'voice');
+        return true;
       case 'hop':hit('spring',.52,0,variety());hit('land',.65,.48,variety(),.16);break;
       case 'splash':
         hit('spring',.38,0,.83);
