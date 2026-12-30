@@ -25,7 +25,7 @@
       steps:['เห็นจานสี ให้ดูสีของซองแล้วแตะตู้สีเดียวกัน','เห็นดาวกับหัวใจ ให้ดูรูปบนซองแล้วแตะตู้ที่มีรูปเดียวกัน','ดูกติกาเหนือซองทุกครั้ง เพราะกติกาจะเปลี่ยนไป'],
       parent:'ก่อนส่งซองถัดไป ลองถามลูกว่า “คราวนี้เราดูสีหรือดูรูปนะ?”',
       levels:['สลับกติกาทุก 2 ซอง','เปลี่ยนกติกาบ่อยขึ้น'],
-      finish:'ส่งจดหมายครบทุกฉบับแล้ว!'
+      finish:'ส่งจดหมายครบทุกฉบับแล้ว'
     }
   }[game];
   const key='preem-ef-'+game+'-v1';
@@ -96,10 +96,11 @@
   function updateListen(){
     if($('listen'))$('listen').hidden=!sound||(currentSpeech!=='Jump'&&!thaiVoice());
   }
-  function say(text,voice=false){
-    currentSpeech=typeof voice==='string'?voice:text;
+  function say(text,voice=false,detail=''){
+    // Some Thai voices pronounce an exclamation mark as a separate English word.
+    currentSpeech=(typeof voice==='string'?voice:text).replace(/[!！]+\s*/g,' ').trim();
     $('announce').lang=currentSpeech==='Jump'?'en':'th';
-    $('announce').textContent=currentSpeech;
+    $('announce').textContent=detail?currentSpeech+' '+detail:currentSpeech;
     updateListen();
     if(voice)speak(currentSpeech);
   }
@@ -179,8 +180,8 @@
     say(info.finish,true);
     $('replay').focus({preventScroll:true});
   }
-  function note(msg,voice=false){
-    $('cue').textContent=msg;say(msg,voice);
+  function note(msg,voice=false,detail=''){
+    $('cue').textContent=msg;say(msg,voice,detail);
   }
   // The same four choices stay in place as the child fills each carriage.
   function showSeats(){
@@ -324,10 +325,9 @@
       <div class="boxes">${names.map((name,n)=>`<button type="button" aria-label="${name}" id="box${n}">${art.mailbox(n)}</button>`).join('')}</div>
     </div><div class="panel"><h2 id="cue"></h2><p class="detail">${instruction}</p></div>`;
     for(let n=0;n<2;n++)$('box'+n).onclick=()=>post(n);
-    const call=changed?`เปลี่ยนแล้ว! คราวนี้${rule}`:`คราวนี้${rule}นะ`;
+    const call=changed?`เปลี่ยนแล้ว คราวนี้${rule}`:`คราวนี้${rule}นะ`;
     play('letter');if(changed)play('switch');
-    note(call,true);
-    $('announce').textContent=call+' '+envelope;
+    note(call,true,envelope);
   }
   function post(n){
     if(phase!=='mail')return;
@@ -342,7 +342,7 @@
     }
     $('box0').disabled=true;$('box1').disabled=true;
     $('letter').classList.add(n?'right':'left');box.classList.add('received');
-    play('post',n);note('ส่งถูกตู้แล้ว!');
+    play('post',n);note('ส่งถูกตู้แล้ว');
     win();
   }
   $('instructions').innerHTML=info.steps.map(s=>`<li>${s}</li>`).join('');
