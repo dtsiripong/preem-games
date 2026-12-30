@@ -53,6 +53,7 @@ const iconMark=(key,cls='')=>'<i class="'+cls+'">'+art(key)+'</i>';
 const remaining=()=>targets(state).filter(t=>!finished(t));
 function soreMorning(){return state.phase==='morning'&&!state.brushedToday;}
 function audioControls(){
+  gameAudio.setScene(state.phase);
   gameAudio.configure(state.sound,state.music,soreMorning(),!$('shade').hidden);
   for(const [id,enabled,onIcon,offIcon,label] of [
     ['sound',state.sound,'sound','mute','เสียงพูดและเอฟเฟกต์'],
@@ -122,7 +123,7 @@ function skipToEvening(){
   if(state.meal!==3){state.hits={};state.delay=0;}
   state.meal=3;
   state.atBedtime=true;
-  showPhase('evening');
+  showPhase('evening');gameAudio.play('night');
 }
 function storyPicture(file,alt,icon,time,speech){
   $('scene').innerHTML='<img class="scene-photo" src="'+file+'.jpg?v=preem2" alt="'+alt+'"><span class="clock">'+art(icon)+time+'</span><span class="speech">'+speech+'</span>';
@@ -190,7 +191,7 @@ function cleanScreen(){
   $('panel').className='panel cleaning';mouthScene();
   $('panel').innerHTML=panelTop(meals[state.meal].icon,meals[state.meal].label+' · มื้อที่ '+(state.meal+1)+'/4')+'<h2 id="tool-title"></h2><p id="tool-copy"></p><div class="tools"><button type="button" class="tool" id="brush">'+art('brush')+'แปรงสีฟัน</button><button type="button" class="tool" id="floss">'+art('floss')+'ไหมขัดฟัน</button></div><div class="meter-line"><span id="count"></span><div class="meter" id="progress" role="progressbar" aria-label="เศษอาหารที่เก็บแล้ว" aria-valuemin="0"><b></b></div></div>';
   for(const key of ['brush','floss'])$(key).onclick=()=>{
-    if(state.tool!==key)gameAudio.stopStroke();
+    if(state.tool!==key){gameAudio.stopStroke();gameAudio.play(key)}
     gameAudio.unlock();state.tool=key;save();updateTools();
   };
   updateTools();
@@ -209,7 +210,7 @@ function updateTools(){
 }
 function hitTarget(t){
   if(state.phase!=='clean'||finished(t))return;
-  if(t.tool!==state.tool){const s=t.tool==='floss'?'เศษในซอกฟัน ลองใช้ไหมขัดฟันนะ':'เศษบนหน้าฟัน ลองใช้แปรงสีฟันนะ';hint(s);announce(s);return;}
+  if(t.tool!==state.tool){gameAudio.play('try');const s=t.tool==='floss'?'เศษในซอกฟัน ลองใช้ไหมขัดฟันนะ':'เศษบนหน้าฟัน ลองใช้แปรงสีฟันนะ';hint(s);announce(s);return;}
   state.hits[t.id]=(state.hits[t.id]||0)+1;
   if(t.tool==='brush')state.brushedToday=true;
   if(!remaining().length){
@@ -275,7 +276,7 @@ function rewardScreen(){
   }else photo(final?'พร้อมเข้านอนแล้วค่ะ!':'ฟันสะอาดแล้ว ขอบคุณค่ะ!');
   const copy=ending?(state.cavity?'วันนี้ช่วยน้องเก็บเศษอาหารครบทั้ง 4 มื้อแล้ว ส่วนซี่ที่มีรูผุ น้องจะให้คุณหมอฟันช่วยดูแล':'วันนี้ช่วยน้องพรีมดูแลฟันครบทั้ง 4 มื้อแล้ว ก่อนเข้านอนคืนนี้ ชวนแปรงฟันไปด้วยกันนะ'):'เก็บเศษอาหารบนฟันและในซอกฟันครบแล้ว ได้ดาวเพิ่ม 1 ดวง'+(state.cavity?' ส่วนรูผุยังต้องให้คุณหมอฟันช่วย':'!');
   $('panel').innerHTML=panelTop('star',ending?'ดาวครบ 4 ดวง':'ได้รับ 1 ดาว')+'<h2>'+(ending?'ผู้พิทักษ์ฟันคนเก่ง!':'ยิ้มใสอีกหนึ่งมื้อ!')+'</h2><p>'+copy+'</p>'+button('next',ending?'เล่นวันใหม่':final?'เข้านอนกันเถอะ':'ไป'+meals[state.meal+1].label,final&&!ending?'moon':null);
-  $('next').onclick=()=>{gameAudio.unlock();if(ending)state=fresh(state.sound,state.music);else if(final)state.phase=state.atBedtime?'morning':'end';else{state.meal++;state.phase='meal';state.delay=0;state.tool='brush';state.hits={};}save();render();announce($('panel').querySelector('h2').textContent);};
+  $('next').onclick=()=>{gameAudio.unlock();if(ending)state=fresh(state.sound,state.music);else if(final)state.phase=state.atBedtime?'morning':'end';else{state.meal++;state.phase='meal';state.delay=0;state.tool='brush';state.hits={};}save();render();gameAudio.play(final&&!ending?'night':'page');announce($('panel').querySelector('h2').textContent);};
 }
 function render(){
   clearTimeout(timer);gameAudio.stopEffect();drag=null;$('panel').className='panel';

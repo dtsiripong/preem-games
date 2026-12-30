@@ -149,3 +149,12 @@ summary {cursor:pointer;color:#445a40;font-weight:700}details p {margin-top:5px}
   .header-inner,main {width:calc(100% - 18px)}.diary-header {gap:4px}.diary h2 {font-size:.9rem}.food strong {font-size:.9rem}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after {animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}}
+
+nav #music[aria-pressed="true"] {color:#216b58;background:#eef8ef;border-color:#a8c9b5}
+@media(max-width:375px) {
+  header nav {gap:5px}
+  nav #help {padding:0 8px;gap:4px}
+}
+@media(max-width:340px) {
+  nav #help svg,nav #help i {display:none}
+}

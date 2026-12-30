@@ -34,6 +34,7 @@
   const previous=read(key);
   let state=rules.valid(game,previous)?previous:null;
   let hard=state?.hard??false,phase='intro',sound=read('preem-ef-audio')!==false;
+  let music=read('preem-ef-music')??sound;
   let picked=0,misses=0,task=null,currentSpeech='';
   const board=$('board'),support=$('support'),guide=$('guide');
   const {icon,animalNames}=art;
@@ -61,31 +62,26 @@
     }
     silence();
   }
-  // Short sounds are shared with the existing game. Spoken cues use the
-  // browser's Thai reading voice if one is available.
-  const clips={};
-  for(const [id,file] of Object.entries({tap:'floss-pop',good:'sparkle',end:'reward'})){
-    const clip=new Audio('../tooth-day/audio/'+file+'.wav');
-    clip.preload='auto';clip.volume=id==='tap' ? .48 : .38;clips[id]=clip;
-  }
-  function play(id){
-    if(!sound||!active())return;
-    const a=clips[id];
-    try{a.currentTime=0;a.play().catch(()=>{})}catch{}
-  }
+  const play=gameAudio.play;
+  let speechToken=0;
   const synth=window.speechSynthesis;
   function thaiVoice(){return synth?.getVoices().find(v=>/^th(?:-|_|$)/i.test(v.lang))}
   function silence(){
-    for(const a of Object.values(clips))a.pause();
+    ++speechToken;
+    gameAudio.stopEffect();
     synth?.cancel();
   }
   function speak(text){
     const voice=thaiVoice();
     if(!sound||!voice||!active()||!text)return;
+    const token=++speechToken;
     synth.cancel();
     const line=new SpeechSynthesisUtterance(text);
     line.voice=voice;line.lang='th-TH';line.rate=.92;line.volume=.9;
-    synth.speak(line);
+    const done=()=>{if(token===speechToken)gameAudio.duck(false)};
+    line.onend=line.onerror=done;
+    gameAudio.duck(true);
+    try{synth.speak(line)}catch{done()}
   }
   function say(text,voice=false){
     $('announce').textContent=text;currentSpeech=text;
@@ -94,7 +90,10 @@
   function updateSound(){
     $('sound').innerHTML=icon(sound?'voice':'quiet');
     $('sound').setAttribute('aria-pressed',String(sound));
-    $('sound').setAttribute('aria-label',sound?'ปิดเสียง':'เปิดเสียง');
+    $('sound').title=(sound?'ปิด':'เปิด')+'เสียงพูดและเอฟเฟกต์';
+    $('sound').setAttribute('aria-label',$('sound').title);
+    gameAudio.musicButton($('music'),music);
+    gameAudio.configure(sound,music,false,guide.open);
     if($('listen'))$('listen').hidden=!sound||!thaiVoice();
   }
   const btn=(id,title,cls='primary',symbol='')=>`<button type="button" id="${id}" class="${cls}">${symbol?icon(symbol):''}${title}</button>`;
@@ -113,7 +112,7 @@
     updateSound();
   }
   function startScreen(){
-    stopTimer();phase='intro';currentSpeech=info.goal;support.innerHTML='';$('stars').hidden=true;
+    gameAudio.setScene('normal');stopTimer();phase='intro';currentSpeech=info.goal;support.innerHTML='';$('stars').hidden=true;
     const canContinue=state&&state.hard===hard&&state.round>0&&state.round<rules.count;
     board.innerHTML=`<div class="poster" aria-hidden="true"></div>
       <div class="intro">
@@ -133,7 +132,7 @@
   }
   function begin(resume){
     if(!resume)state={hard,deck:rules.make(game,hard),round:0};
-    put(key,state);tools();play('tap');round();
+    silence();put(key,state);tools();gameAudio.unlock();round();
   }
   function round(){
     stopTimer();misses=0;picked=0;progress();
@@ -144,7 +143,10 @@
   function win(){
     stopTimer();phase='won';state.round++;progress();
     put(key,state.round<rules.count?state:null);
-    play(state.round===rules.count?'end':'good');
+    const final=state.round===rules.count;
+    if(game==='train')play('depart',final||state.round===1);
+    if(game==='pond')play('hop');
+    if(final)play('reward',game==='train'?.73:.53);
     if(state.round===rules.count){support.innerHTML='';delay(1120,finish);}
     else if(game==='train')delay(1300,round);
     else delay(game==='pond'?740:1250,round);
@@ -166,7 +168,7 @@
   }
   // The same four choices stay in place as the child fills each carriage.
   function showSeats(){
-    stopTimer();phase='show';picked=0;misses=0;
+    gameAudio.setScene('show');stopTimer();phase='show';picked=0;misses=0;
     const list=state.deck[state.round];
     board.innerHTML=`<div class="scene" id="scene"></div>
       <div class="panel"><h2 id="cue"></h2><div class="animals">${animalNames.map((name,i)=>`<button type="button" id="friend${i}" disabled>${art.face(i)}<strong>${name}</strong></button>`).join('')}</div>
@@ -180,10 +182,11 @@
     note('จำเพื่อนจากซ้ายไปขวานะ');
     const display=i=>{
       $('scene').innerHTML=scenes.train(list,i,false);
+      play('seat',list[i]);
       if(i===0)say(listWords,true);
       if(i+1<list.length)delay(hard?970:1250,()=>display(i+1));
       else delay(hard?1450:1900,()=>{
-        phase='guess';
+        phase='guess';gameAudio.setScene('normal');
         $('repeat').disabled=false;
         for(let j=0;j<4;j++)$('friend'+j).disabled=false;
         askSeat();
@@ -201,7 +204,7 @@
     if(phase!=='guess')return;
     const list=state.deck[state.round],button=$('friend'+id);
     if(id!==list[picked]){
-      misses++;button.classList.add('wiggle');
+      play('try');misses++;button.classList.add('wiggle');
       button.onanimationend=()=>button.classList.remove('wiggle');
       if(misses>=2)$('friend'+list[picked]).classList.add('hint');
       note(misses>=2?'ลองแตะเพื่อนในกรอบสีทอง':'ลองใหม่ หรือแตะดูอีกครั้ง');
@@ -210,7 +213,8 @@
     button.classList.remove('hint');
     button.disabled=true;button.classList.add('used');
     picked++;misses=0;
-    if(picked<list.length){play('tap');askSeat();return}
+    play('seat',id);
+    if(picked<list.length){askSeat();return}
     $('repeat').disabled=true;
     for(let j=0;j<4;j++)$('friend'+j).disabled=true;
     $('scene').innerHTML=scenes.train(list,-1,true);
@@ -241,7 +245,7 @@
       if(phase==='wait'||beganOnRed){
         beganOnRed=false;
         misses++;
-        wait('ยังเป็นไฟแดง วางนิ้วรอก่อน',Math.min(2250,state.deck[state.round]));
+        play('try');wait('ยังเป็นไฟแดง วางนิ้วรอก่อน',Math.min(2250,state.deck[state.round]));
         return;
       }
       jump.disabled=true;
@@ -256,12 +260,13 @@
     $('signal').classList.remove('go');
     $('signal').setAttribute('aria-label','ไฟแดง หยุดรอ');
     $('jump').classList.remove('ready');
+    if(misses===0)play('tap');
     note(label,misses===0);
     delay(ms,()=>{
       phase='go';
       $('signal').classList.add('go');
       $('signal').setAttribute('aria-label','ไฟเขียว กระโดดได้');
-      $('jump').classList.add('ready');play('tap');
+      $('jump').classList.add('ready');play('ready');
       note('ไฟเขียว กระโดดเลย!',true);
       if(hard)delay(misses>=2?4200:2900,()=>{
         misses++;wait('รอไฟเขียวรอบใหม่นะ',1700);
@@ -283,6 +288,7 @@
     </div><div class="panel"><h2 id="cue"></h2><p class="detail">${instruction}</p></div>`;
     for(let n=0;n<2;n++)$('box'+n).onclick=()=>post(n);
     const call=changed?`เปลี่ยนแล้ว! คราวนี้${rule}`:`คราวนี้${rule}นะ`;
+    play('letter');if(changed)play('switch');
     note(call,true);
     $('announce').textContent=call+' '+envelope;
   }
@@ -292,26 +298,29 @@
     const box=$('box'+n);
     if(n!==answer){
       misses++;
-      box.classList.add('wiggle');box.onanimationend=()=>box.classList.remove('wiggle');
+      play('try');box.classList.add('wiggle');box.onanimationend=()=>box.classList.remove('wiggle');
       if(misses>=2)$('box'+answer).classList.add('hint');
       note(card.rule?'ลองดูรูปบนซองอีกที':'ลองดูสีของซองอีกที',true);
       return;
     }
     $('box0').disabled=true;$('box1').disabled=true;
     $('letter').classList.add(n?'right':'left');box.classList.add('received');
-    note('ส่งถูกตู้แล้ว!');
+    play('post',n);note('ส่งถูกตู้แล้ว!');
     win();
   }
   $('instructions').innerHTML=info.steps.map(s=>`<li>${s}</li>`).join('');
   $('parent').innerHTML='<strong>ชวนเล่นต่อ</strong> '+info.parent;
   $('help').innerHTML=icon('help')+'<span>วิธีเล่น</span>';
   $('close').innerHTML=icon('close');
-  $('help').onclick=()=>{pause();guide.showModal()};
+  $('help').onclick=()=>{pause();gameAudio.pause(true);guide.showModal()};
   $('resume').onclick=$('close').onclick=()=>guide.close();
-  guide.addEventListener('close',runTimer);
+  guide.addEventListener('close',()=>{gameAudio.pause(false);runTimer()});
+  $('music').onclick=()=>{
+    music=!music;put('preem-ef-music',music);updateSound();gameAudio.unlock();
+  };
   $('sound').onclick=()=>{
-    sound=!sound;put('preem-ef-audio',sound);updateSound();
-    if(sound){play('tap');speak(currentSpeech||info.goal)}
+    sound=!sound;put('preem-ef-audio',sound);put('preem-ef-music',music);updateSound();
+    if(sound){gameAudio.unlock();play('tap');speak(currentSpeech||info.goal)}
     else silence();
   };
   synth?.addEventListener?.('voiceschanged',updateSound);

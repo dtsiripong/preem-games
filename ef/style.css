@@ -17,7 +17,7 @@ header {background:#fffefaed;border-bottom:1px solid #28575924}
 .brand {font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:6px;color:var(--ink)}
 nav {display:flex;gap:9px;margin-left:auto}
 .tool,.minor {border:1.5px solid #cbd9d3;min-height:44px;padding:6px 15px;border-radius:16px;color:#355564;background:#fffef9}
-#sound,#close {width:44px;padding:0}
+#music,#sound,#close {width:44px;padding:0}
 .tool svg,.minor svg,.primary svg {width:23px;height:23px}
 .tool:hover,.minor:hover {background:#f0f8f6}
 main {width:min(760px,94%);margin:0 auto;padding:clamp(12px,2.5vh,32px) 0 max(30px,env(safe-area-inset-bottom));text-align:center}
@@ -142,4 +142,13 @@ li::marker {font-weight:bold;color:var(--ink)}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important}
+}
+
+nav #music[aria-pressed="true"] {color:#216b58;background:#eef8ef;border-color:#a8c9b5}
+@media(max-width:375px) {
+  header nav {gap:5px}
+  nav #help {padding:0 8px;gap:4px}
+}
+@media(max-width:340px) {
+  nav #help svg,nav #help i {display:none}
 }

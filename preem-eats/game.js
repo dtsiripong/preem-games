@@ -8,43 +8,26 @@ const heights = [107,103];
 const raceTimes = [5.8,8.4];
 const phases = ['green','pink','stamp','measure','track','result'];
 const storeKey = 'preem-twin-kitchen-v1';
-const fresh = (sound=true) => ({day:0, phase:'green', choice:[], measured:0, sound});
+const fresh = (sound=true,music=sound) => ({day:0, phase:'green', choice:[], measured:0, sound, music});
 const wanted = s => menus[s.day].filter(n => s.phase==='green' ? n<6 : n>=6);
 function restore() {
   try {
     const s = JSON.parse(localStorage.getItem(storeKey));
     if (!s || !Number.isInteger(s.day) || !menus[s.day] || !phases.includes(s.phase)) return fresh();
-    if (['measure','track','result'].includes(s.phase) && s.day!==6) return fresh(s.sound!==false);
+    if (['measure','track','result'].includes(s.phase) && s.day!==6) return fresh(s.sound!==false,s.music);
     const allowed = wanted(s);
     const choice = allowed.filter(n => Array.isArray(s.choice) && s.choice.includes(n));
     const measured = Number.isInteger(s.measured) ? Math.min(2, Math.max(0,s.measured)) : 0;
-    return {day:s.day, phase:s.phase, choice, measured, sound:s.sound!==false};
+    return {day:s.day, phase:s.phase, choice, measured, sound:s.sound!==false,music:s.music??(s.sound!==false)};
   } catch {return fresh();}
 }
 let game = restore();
-let audio, run=null;
+let run=null;
 function save() {
   try {localStorage.setItem(storeKey,JSON.stringify(game));} catch {}
 }
 function say(message) { $('announce').textContent = message; }
-function playNotes(notes) {
-  if (!game.sound) return;
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    audio ||= new Ctx();
-    if (audio.state==='suspended') audio.resume().catch(()=>{});
-    notes.forEach((frequency,i)=>{
-      const osc = audio.createOscillator(), gain = audio.createGain();
-      const t = audio.currentTime + .11*i;
-      osc.frequency.value=frequency; osc.type='sine';
-      gain.gain.setValueAtTime(.0001,t);
-      gain.gain.exponentialRampToValueAtTime(.065,t+.015);
-      gain.gain.exponentialRampToValueAtTime(.0001,t+.22);
-      osc.connect(gain); gain.connect(audio.destination); osc.start(t); osc.stop(t+.24);
-    });
-  } catch {}
-}
+const play=gameAudio.play;
 const dayNumber = () => game.day+1;
 const daysDone = () => ['green','pink'].includes(game.phase) ? game.day : dayNumber();
 const foodImg = n => '<img src="food-'+n+'.png" alt="" draggable="false">';
@@ -87,7 +70,7 @@ function foodTurn() {
       const missing=required.filter(n=>!selected.includes(n)).map(n=>foods[n]).join('กับ');
       hint('เลือก'+missing+'ก่อนนะ'); return;
     }
-    playNotes(green?[523,659]:[523,659,784]);
+    play('serve',!green);
     change(green?'pink':'stamp');
   });
   $('recipe').querySelectorAll('[data-food]').forEach(el=>el.addEventListener('click',()=>{
@@ -98,12 +81,12 @@ function foodTurn() {
     }
     const picked=selected.includes(n);
     game.choice=picked?selected.filter(x=>x!==n):[...selected,n];
-    playNotes([picked?392:660]); save(); kitchen(); foodTurn();
+    play(picked?'remove':'food',n); save(); kitchen(); foodTurn();
     if (keyboardMode) $('recipe').querySelector('[data-food="'+n+'"]').focus({preventScroll:true});
     say((picked?'นำออกจากจานแล้ว ':'ใส่จานแล้ว ')+foods[n]);
   }));
 }
-function hint(text) {$('hint').textContent=text; $('hint').className='attention'; say(text);}
+function hint(text) {play('try');$('hint').textContent=text; $('hint').className='attention'; say(text);}
 function stamp() {
   const menu=menus[game.day], last=game.day===6;
   card(eyebrow('check','เสิร์ฟครบสองจานแล้ว'),
@@ -112,7 +95,7 @@ function stamp() {
     '<div class="summary-pair"><p>'+nameTag(0)+'<strong>ข้าว '+menu.filter(n=>n<6).sort((a,b)=>a-b).map(n=>foods[n]).join(' และ')+'</strong></p><p>'+nameTag(1)+'<strong>'+foods[menu.find(n=>n>=6)]+'</strong></p></div>',
     button('next',last?'ไปดูตอนฝาแฝดโตขึ้น':'เปิดวันที่ '+(dayNumber()+1),last?'ruler':'sun'));
   $('next').onclick=()=>{
-    playNotes([587,740]);
+    play('page');
     if(last) change('measure');
     else {game.day++;change('green');}
   };
@@ -130,7 +113,7 @@ function measurement() {
     '<div class="readouts">'+[0,1].map(i=>'<div>'+nameTag(i)+'<b>'+(i<count?heights[i]+' ซม.':'รอวัด')+'</b></div>').join('')+'</div>',
     button('measure',count===2?'ไปที่ลู่วิ่ง':'วัด'+twins[count],count===2?'flag':'ruler'));
   $('measure').onclick=()=>{
-    playNotes([523,784]);
+    play(count===2?'page':'measure');
     if(count===2) change('track');
     else {game.measured++;save();measurement();focusTurn();say(twins[count]+'สูง '+heights[count]+' เซนติเมตร');}
   };
@@ -148,7 +131,7 @@ function track() {
     button('start','เริ่มวิ่ง','flag'));
   $('start').onclick=()=>{
     if(run) return;
-    playNotes([523,659,784]);run={elapsed:0,last:performance.now(),greenDone:false};
+    gameAudio.setScene('race');play('start');run={step:0,elapsed:0,last:performance.now(),greenDone:false};
     $('start').hidden=true;
     $('turn-title').textContent='วิ่งไปด้วยกัน!';
     $('race-status-0').textContent='กำลังวิ่ง'; $('race-status-1').textContent='กำลังวิ่ง';
@@ -160,15 +143,19 @@ function advanceRace(now) {
   if(!$('guide').open && !document.hidden) run.elapsed+=(now-run.last)/1000;
   run.last=now;
   const t=run.elapsed;
+  if(t>=run.step&&!document.hidden&&!$('guide').open&&t<raceTimes[1]){
+    play('foot',run.footIndex=(run.footIndex||0)+1);
+    run.step=t+(run.greenDone?.29:.2);
+  }
   const progress=[Math.min(1,t/raceTimes[0]),Math.min(1,t<2?t/6:1/3+(2/3)*(t-2)/(raceTimes[1]-2))];
   progress.forEach((p,i)=>{$('runner-'+i).style.left=(p*100)+'%';});
   if(t>=2 && !run.greenDone) $('race-status-1').textContent='เริ่มเหนื่อย วิ่งช้าลง';
   if(t>=raceTimes[0] && !run.greenDone){
     run.greenDone=true; $('runner-0').classList.add('arrived');$('race-status-0').textContent='ถึงธงแล้ว!';
-    $('race-status-1').textContent='อีกนิดเดียว';say('พรีมโบเขียวถึงธงแล้ว มาเชียร์พรีมโบชมพูกัน');playNotes([784]);
+    $('race-status-1').textContent='อีกนิดเดียว';say('พรีมโบเขียวถึงธงแล้ว มาเชียร์พรีมโบชมพูกัน');play('flag');
   }
   if(t>=raceTimes[1]){
-    run=null;$('scene').classList.remove('racing');playNotes([587,740,880]);change('result');return;
+    run=null;$('scene').classList.remove('racing');play('reward');change('result');return;
   }
   requestAnimationFrame(advanceRace);
 }
@@ -179,7 +166,7 @@ function result() {
     '<p class="instruction">พรีมโบเขียวมีแรงวิ่งถึงธงก่อน พรีมโบชมพูเหนื่อยจึงค่อย ๆ วิ่งตามมา</p>'+
     '<div class="readouts">'+[0,1].map(i=>'<div>'+nameTag(i)+'<b>'+raceTimes[i].toFixed(1)+' วินาที</b></div>').join('')+'</div>',
     button('again','เล่นใหม่ตั้งแต่วันแรก','repeat')+button('rerun','ดูการวิ่งอีกครั้ง','flag','secondary'));
-  $('again').onclick=()=>{game=fresh(game.sound);say('เริ่มวันที่หนึ่ง');save();render();focusTurn();};
+  $('again').onclick=()=>{game=fresh(game.sound,game.music);play('page');say('เริ่มวันที่หนึ่ง');save();render();focusTurn();};
   $('rerun').onclick=()=>change('track');
 }
 function diary() {
@@ -193,11 +180,13 @@ function diary() {
 function soundControl() {
   $('sound').innerHTML=icon(game.sound?'sound':'mute');
   $('sound').setAttribute('aria-pressed',String(game.sound));
-  $('sound').setAttribute('aria-label',game.sound?'ปิดเสียง':'เปิดเสียง');
-  $('sound').title=game.sound?'ปิดเสียง':'เปิดเสียง';
+  $('sound').title=(game.sound?'ปิด':'เปิด')+'เสียงประกอบ';
+  $('sound').setAttribute('aria-label',$('sound').title);
+  gameAudio.musicButton($('music'),game.music);
+  gameAudio.configure(game.sound,game.music,false,$('guide').open);
 }
 function render() {
-  diary();soundControl();
+  diary();soundControl();gameAudio.setScene(game.phase);
   if(['green','pink','stamp'].includes(game.phase)){kitchen();game.phase==='stamp'?stamp():foodTurn();}
   else if(game.phase==='measure')measurement();
   else if(game.phase==='track')track();
@@ -207,9 +196,11 @@ let keyboardMode=false;
 document.addEventListener('keydown',()=>{keyboardMode=true;});
 document.addEventListener('pointerdown',()=>{keyboardMode=false;});
 document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});
-$('sound').onclick=()=>{game.sound=!game.sound;save();soundControl();if(game.sound)playNotes([660]);else if(audio)audio.suspend().catch(()=>{});};
-$('help').onclick=()=>{$('guide').showModal();};
+$('sound').onclick=()=>{game.sound=!game.sound;save();soundControl();if(game.sound)play('tap')};
+$('music').onclick=()=>{game.music=!game.music;save();soundControl();gameAudio.unlock()};
+$('help').onclick=()=>{gameAudio.pause(true);$('guide').showModal()};
+document.addEventListener('click',e=>{if(e.target.closest('main button'))gameAudio.unlock()},true);
 $('resume').onclick=$('close').onclick=()=>{$('guide').close();};
-$('guide').addEventListener('close',()=>{if(run)run.last=performance.now();});
+$('guide').addEventListener('close',()=>{gameAudio.pause(false);if(run)run.last=performance.now();});
 document.addEventListener('visibilitychange',()=>{if(run)run.last=performance.now();});
 render();
